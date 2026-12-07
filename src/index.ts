@@ -1,12 +1,40 @@
 import dotenv from 'dotenv';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import { Pool } from 'pg';
 
 // Učitava promenljive okruženja iz .env fajla (ako postoji)
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+interface UserRow {
+  email: string;
+  name: string;
+}
+
+let dbPool: Pool | null = null;
+
+/**
+ * Vraća deljeni PostgreSQL connection pool (inicijalizuje se tek pri prvom upitu).
+ * Na taj način osnovne rute (`/`, `/health`, `/hello`) rade i ako `DATABASE_URL` nije podešen.
+ */
+function getDbPool(): Pool {
+  if (!dbPool) {
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error('Environment variable DATABASE_URL is not set.');
+    }
+
+    dbPool = new Pool({ connectionString });
+    dbPool.on('error', (err) => {
+      console.error('Unexpected PostgreSQL pool error:', err);
+    });
+  }
+
+  return dbPool;
+}
 
 /**
  * Učitava dozvoljene CORS domene iz promenljive okruženja `CORS_ORIGIN`
@@ -63,10 +91,25 @@ function handleHello(req: Request, res: Response): void {
   res.json({ message: `Hello, ${name}!` });
 }
 
+/**
+ * Vraća listu svih korisnika iz PostgreSQL baze (`email` i `name`).
+ */
+async function handleUsers(_req: Request, res: Response): Promise<void> {
+  try {
+    const pool = getDbPool();
+    const result = await pool.query<UserRow>('SELECT email, name FROM users ORDER BY id ASC;');
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+}
+
 // Registracija ruta na Express aplikaciji
 app.get('/', handleRoot);
 app.get('/health', handleHealth);
 app.get('/hello', handleHello);
+app.get('/users', handleUsers);
 
 /**
  * Pokreće HTTP server na portu definisanom u promenljivoj `PORT`.

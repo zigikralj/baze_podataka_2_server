@@ -28,7 +28,7 @@ Pre početka potrebno je da imaš:
    - **Only select repositories** — izaberi konkretan backend repozitorijum (preporučeno ako želiš strožu kontrolu pristupa).
 4. Potvrdi izmene klikom na **Save / Install**.
 
-> **Napomena:** Render podržava i **javne** i **privatne** GitHub repozitorijume, sve dok Render GitHub App ima dozvolu za taj repozitorijum. Ako kasnije napraviš novi repozitorijum i ne vidiš ga na Render-u, proveri **Configure GitHub App** podešavanja na GitHub-u.
+> **Napomena:** Render podržava i **javne** i **privatne** GitHub repozitorijume, sve dok Render GitHub App ima dozvolu za taj repozitorijum. Ako kasnije napraviš novi repozitorijum i ne vidiš ga na Render-u, proveri **Configure GitHub App** podešavanja na GitHub-u (detaljnije u [GITHUB.md](GITHUB.md)).
 
 ---
 

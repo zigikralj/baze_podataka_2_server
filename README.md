@@ -36,6 +36,22 @@ Minimalni Node.js + Express 5 + TypeScript backend pripremljen za deploy na [Ren
 | `GET` | `/` | Provera da li server radi | `{"message":"API is running"}` |
 | `GET` | `/health` | Health check za Render | `{"status":"ok"}` |
 | `GET` | `/hello` | Primer rute (opcioni parametar `?name=...`) | `{"message":"Hello, World!"}` |
+| `GET` | `/users` | Vraća listu korisnika iz baze (`email` i `name`) | `[{"email":"122-2025@pmf.kg.ac.rs","name":"Nemanja Stanojevic"}]` |
+
+### Primeri poziva (Render)
+
+Primeri `curl` poziva ka deploy-ovanom serveru (`https://baze-podataka-2-server.onrender.com`):
+
+```bash
+# Provera zdravlja servera
+curl -i https://baze-podataka-2-server.onrender.com/health
+
+# Primer rute sa query parametrom
+curl -i "https://baze-podataka-2-server.onrender.com/hello?name=Darkness%20my%20old%20friend"
+
+# Lista korisnika iz baze
+curl -i https://baze-podataka-2-server.onrender.com/users
+```
 
 ## Migracije baze podataka
 
@@ -65,4 +81,4 @@ Koraci za podešavanje (svaki folder u `examples/migrations/<baza>/` sadrži `RE
    - **Health Check Path**: `/health`
 4. U Render Dashboard-u pod **Environment** podesi promenljivu `CORS_ORIGIN` na osnovni origin svog GitHub Pages sajta (npr. `https://<username>.github.io`, bez imena repozitorijuma).
 
-Detaljno uputstvo za povezivanje sa GitHub-om, podešavanje promenljivih okruženja i automatski deploy nalazi se u [RENDER.md](RENDER.md).
+Detaljno uputstvo za povezivanje sa GitHub-om, podešavanje promenljivih okruženja i automatski deploy nalazi se u [RENDER.md](RENDER.md), a uputstvo za podešavanje i proveru Render aplikacije sa GitHub strane u [GITHUB.md](GITHUB.md).

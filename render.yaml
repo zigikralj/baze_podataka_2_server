@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: baze-podataka-2-server
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: node dist/migrate.js && node dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: CORS_ORIGIN
+        sync: false

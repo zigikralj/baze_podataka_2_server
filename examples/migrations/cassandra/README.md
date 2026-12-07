@@ -41,6 +41,15 @@ Pošto se `.zip` fajl ne komituje u Git, konvertuj ga u Base64 string u terminal
   ```bash
   base64 -w 0 secure-connect-bp2.zip
   ```
+- **Windows (PowerShell):**
+  ```powershell
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\secure-connect-bp2.zip).Path))
+  ```
+  *(Da rezultat odmah kopiraš u clipboard, na kraj dodaj `| Set-Clipboard`.)*
+- **Windows (CMD) ili bilo koji OS (preko Node.js):**
+  ```cmd
+  node -e "console.log(require('fs').readFileSync('secure-connect-bp2.zip').toString('base64'))"
+  ```
 
 Zatim u Render Dashboard-u pod **Environment** dodaj dobijeni string u `CASSANDRA_SECURE_CONNECT_BUNDLE_BASE64`:
 
@@ -64,7 +73,7 @@ CASSANDRA_KEYSPACE=bp2_keyspace
 
 - **Nikada** ne komituj `secure-connect-*.zip` fajl niti `CASSANDRA_TOKEN` u Git (bundle sadrži privatne mTLS ključeve za pristup bazi); dodaj `secure-connect-*.zip` u `.gitignore` ako ga držiš lokalno.
 - Za Astra DB keyspace mora već postojati u Astra konzoli (npr. `default_keyspace` koji se kreira uz bazu).
-- U `CASSANDRA_SECURE_CONNECT_BUNDLE_BASE64` ne sme biti novih redova — zato se koristi `tr -d '\n'` / `-w 0`.
+- U `CASSANDRA_SECURE_CONNECT_BUNDLE_BASE64` ne sme biti novih redova — zato se na macOS/Linux-u koristi `tr -d '\n'` / `-w 0`, dok navedene Windows (PowerShell / Node.js) komande automatski vraćaju Base64 u jednom redu.
 
 ## 4. Povezivanje u projektu
 

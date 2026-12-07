@@ -4,27 +4,47 @@ Minimalni Node.js + Express 5 + TypeScript backend pripremljen za deploy na [Ren
 
 ## Pokretanje lokalno
 
+> **Napomena:** Za lokalni rad (`localhost`) sa rutama koje koriste bazu podataka (npr. `GET /users`) i za pokretanje migracija, **preporuka je da baza bude pokrenuta lokalno u Docker-u** (osnovne rute `/`, `/health` i `/hello` rade i bez baze).
+>
+> Tehnički je moguće iz `.env` fajla povezati `localhost` direktno na cloud bazu (npr. Neon), **ali se to ne preporučuje** zbog ograničenja besplatnih (free tier) paketa (broj sati rada, zahteva i skladišta), kao i rizika od slučajne izmene produkcionih podataka.
+
 1. Instaliraj zavisnosti:
    ```bash
    npm install
    ```
 
-2. Opciono podesi `.env` fajl:
+2. Pokreni bazu podataka u Docker-u (podrazumevani primer u projektu koristi PostgreSQL):
+   ```bash
+   docker run --name bp2-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=bp2 -p 5432:5432 -d postgres:16
+   ```
+   *(Ako si kontejner već ranije kreirao, samo ga ponovo pokreni sa `docker start bp2-postgres`. Ako projekat koristi drugu bazu iz `examples/migrations/` — MongoDB, Redis, Cassandra ili Neo4j — pokreni odgovarajući Docker kontejner za tu bazu.)*
+
+3. Napravi `.env` fajl na osnovu šablona i podesi konekciju ka lokalnoj Docker bazi:
    ```bash
    cp .env.example .env
    ```
+   *(Na Windows CMD-u koristi `copy .env.example .env`; u PowerShell-u, macOS-u i Linux-u radi `cp`.)*
+   U `.env` fajlu otkomentariši i podesi `DATABASE_URL` (ili promenljive za bazu koju koristiš):
+   ```env
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/bp2
+   ```
 
-3. Pokreni razvojni server (automatski restartuje pri izmeni koda):
+4. Pokreni migracije baze podataka (kreira tabele i inicijalne podatke u lokalnoj Docker bazi):
+   ```bash
+   npm run migrate
+   ```
+
+5. Pokreni razvojni server (automatski restartuje pri izmeni koda):
    ```bash
    npm run dev
    ```
 
-4. Kompajliraj TypeScript u JavaScript (`dist/`):
+6. Kompajliraj TypeScript u JavaScript (`dist/`):
    ```bash
    npm run build
    ```
 
-5. Pokreni produkcioni server:
+7. Pokreni produkcioni server:
    ```bash
    npm start
    ```
